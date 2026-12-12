@@ -64,7 +64,7 @@ setTimeout(() => { if (!window.__boot) __say('Không tải được thư viện 
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { normAngle, isUpright, eyeFromLandmarks, toScreen, OneEuro3 } from './track.js';
+import { normAngle, isUpright, eyeFromLandmarks, toScreen, OneEuro3, monoClock } from './track.js';
 {
 const $ = id => document.getElementById(id);
 const st = t => $('st').textContent = t;
@@ -219,7 +219,7 @@ function setDemo(on) {
 // ---------- theo dõi mắt ----------
 let fl = null, lastT = -1;
 const v = $('v');
-const euro = new OneEuro3(S.minCut, S.beta, 1);
+const euro = new OneEuro3(S.minCut, S.beta, 1), clockS = monoClock();
 const M = { rFrames: 0, tFrames: 0, rFps: 0, tFps: 0, det: 0, age: null, wait: 0, poseAt: 0, face: false, raw: null, ipdPx: 0, since: performance.now() };
 const ema = (o, x) => o ? o + (x - o) * .1 : x;
 const orient = () => normAngle(screen.orientation?.angle ?? window.orientation ?? 0);
@@ -257,7 +257,7 @@ function detect(meta) {
   const p = toScreen(e, { angle: orient(), upright: isUpright(vw, vh, innerWidth, innerHeight), W, H, camOff: S.camOff, flipX: S.flipX, flipY: S.flipY, compensate: S.comp });
   p.z = THREE.MathUtils.clamp(p.z, 12, 90);
   M.raw = p; M.ipdPx = e.ipdPx; M.poseAt = t1;
-  const q = S.filter === 'euro' ? euro.filter(p, meta?.mediaTime ?? t1 / 1000) : p;
+  const q = S.filter === 'euro' ? euro.filter(p, clockS(meta?.captureTime ?? t1)) : p;
   goal.set(q.x, q.y, q.z);
 }
 function track() { // dự phòng khi trình duyệt chưa có requestVideoFrameCallback

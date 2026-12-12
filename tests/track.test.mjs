@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normAngle, isUpright, eyeFromLandmarks, cameraPos, toScreen, OneEuro, OneEuro3 } from '../track.js';
+import { normAngle, isUpright, eyeFromLandmarks, cameraPos, toScreen, OneEuro, OneEuro3, monoClock } from '../track.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≉ ${b}`);
 const cfg = { fov: 70, ipd: 6.3 };
@@ -121,4 +121,18 @@ test('OneEuro3 lọc độc lập từng trục và đổi tham số được', 
   assert.ok(p.x > 0 && p.x < 3); near(p.y, 0); near(p.z, 30);
   f.set(2, 0.3);
   assert.equal(f.f[2].minCutoff, 2); assert.equal(f.f[0].beta, 0.3);
+});
+
+test('monoClock luôn tăng ngặt kể cả khi nguồn thời gian đứng yên (mediaTime của Safari)', () => {
+  const c = monoClock();
+  const ts = [c(0), c(0), c(0), c(33), c(20), c(66)];
+  for (let i = 1; i < ts.length; i++) assert.ok(ts[i] > ts[i - 1]);
+  near(ts[3], 0.033); near(ts[5], 0.066);
+});
+
+test('hồi quy: nguồn thời gian đứng yên không làm bộ lọc kẹt', () => {
+  const c = monoClock(), f = new OneEuro3(1, 0.05, 1);
+  let p;
+  for (let i = 0; i < 60; i++) p = f.filter({ x: i < 5 ? 1.7 : -3, y: 0, z: 30 }, c(0));
+  assert.ok(p.x < 0, `bộ lọc vẫn kẹt ở ${p.x}`);
 });

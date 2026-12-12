@@ -50,6 +50,16 @@ export function toScreen({ a, b, z }, { angle, upright, W, H, camOff, flipX, fli
   return { x: x + c.x, y: y + c.y, z };
 }
 
+/**
+ * Đồng hồ cho bộ lọc, tính bằng giây, luôn tăng ngặt.
+ * Không dùng mediaTime của khung camera: Safari iOS giữ nó đứng yên với camera trực tiếp,
+ * làm bộ lọc coi mọi khung là trùng thời điểm và kẹt ở giá trị đầu.
+ */
+export function monoClock() {
+  let last = -Infinity;
+  return ms => { let t = ms / 1000; if (!(t > last)) t = last + 1e-3; last = t; return t; };
+}
+
 const alpha = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
 
 /** One Euro filter (Casiez et al. 2012) cho một kênh. t tính bằng giây. */
