@@ -54,6 +54,14 @@ input[type=range]{flex:1;accent-color:#2ee6ff;height:44px}
   <div class="row"><span>Cỡ màn</span><input id="ppc" type="range" min="35" max="90" step="1" value="61"></div>
   <div id="cal"></div>
 </div>
+<script>
+// Báo lỗi ngay trên màn hình: trên điện thoại không có console để xem.
+window.__boot = false;
+const __say = t => { const e = document.getElementById('st'); if (e) { e.textContent = t; e.style.color = '#ff8080'; } };
+addEventListener('error', e => __say('Lỗi: ' + (e.message || (e.target && (e.target.src || e.target.href)) || 'không rõ')), true);
+addEventListener('unhandledrejection', e => __say('Lỗi: ' + (e.reason && e.reason.message || e.reason)));
+setTimeout(() => { if (!window.__boot) __say('Không tải được thư viện 3D sau 8 giây. Kiểm tra mạng, hoặc trình duyệt quá cũ (cần iOS 16.4+).'); }, 8000);
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { normAngle, isUpright, eyeFromLandmarks, toScreen, OneEuro3 } from './track.js';
@@ -335,6 +343,7 @@ resize();
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock = new THREE.Clock();
+window.__boot = true;
 r.setAnimationLoop(() => {
   const t = clock.getElapsedTime(), now = performance.now(); time.value = t;
   M.rFrames++; track(); hud(now);
