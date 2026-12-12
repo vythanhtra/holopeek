@@ -74,6 +74,7 @@ const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3';
 const DMODEL = 'onnx-community/depth-anything-v2-small';
 
 // ---------- thiết lập (lưu trên máy người xem) ----------
+const VER = 'b3 · đồng hồ hệ thống';
 const DEF = { filter: 'euro', minCut: 1, beta: 0.05, fov: 70, ipd: 6.3, camOff: 0.5, comp: true, flipX: false, flipY: false, hud: true };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('holopeek.cal') || '{}')); } catch {}
@@ -272,6 +273,7 @@ function hud(now) {
   const f = (x, d = 0) => x == null ? '–' : x.toFixed(d);
   const vw = v.videoWidth, vh = v.videoHeight;
   $('hud').textContent =
+    `Bản ${VER}\n` +
     `Hiển thị ${f(M.rFps)} fps · Dò mắt ${mode === 'face' ? f(M.tFps) : '–'} fps\n` +
     `Nhận diện ${f(M.det, 1)} ms · Chụp→mắt ${M.age == null ? 'không đo được' : f(M.age) + ' ms'}\n` +
     `Mắt→khung vẽ ${f(M.wait, 1)} ms\n` +
